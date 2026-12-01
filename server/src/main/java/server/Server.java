@@ -69,7 +69,11 @@ public class Server {
                 ctx.enableAutomaticPings();
                 System.out.println("WebSocket connected");
             });
-            ws.onMessage(ctx -> ctx.send("WebSocket response: " + ctx.message()));
+            ws.onMessage(ctx -> { //this is not from the example this is to get it to match the JSON expectation of the tool
+                System.out.println(ctx.message());
+                String reply = new Gson().toJson(Map.of("serverMessageType", "NOTIFICATION", "message", "Server Received: " + ctx.message()));
+                ctx.send(reply);
+            });
             ws.onClose(ctx -> System.out.println("WebSocket closed"));
         }); // so I don't super understand how this code works, but it was the example on masteryLS and it works...
         // Like I understand that it establishes a websocket with javalin.ws, and I know that there's a lambda function going on
