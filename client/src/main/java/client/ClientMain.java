@@ -2,6 +2,7 @@ package client;
 
 import chess.*;
 import com.google.gson.Gson;
+import jakarta.websocket.Session;
 import model.GameSummary;
 import ui.ChessBoardRenderer;
 import websocket.commands.UserGameCommand;
@@ -19,6 +20,7 @@ public class ClientMain {
     private static GameSummary selectedGame = null;
     private static ChessGame currentGame = null;
     private static ChessGame.TeamColor currentColor = null;
+    private static Session currentWebsocketSession = null;
 
     public static void main(String[] args) {
         var piece = new ChessPiece(ChessGame.TeamColor.WHITE, ChessPiece.PieceType.PAWN);
@@ -155,6 +157,7 @@ public class ClientMain {
         UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, game.getGameID());
 
         String jsonCommand = new Gson().toJson(command);
+
 
         selectedGame = game;
         currentColor = playerColor;
