@@ -43,4 +43,21 @@ public class ConnectionManager {
             }
         }
     }
-}
+
+    public void exclusionaryBroadcastGame(int game, ServerMessage notification, Connection connectionToAvoid){
+        String msg = gson.toJson(notification);
+
+        Vector<Connection> game_connections = ChessGame_connections.get(game);
+        for(Connection connection : game_connections){
+            if (connection != connectionToAvoid) {
+                try {
+                    connection.send(msg);
+                }
+            catch(IOException exception){
+                        System.out.println(connection.toString() + " is a busted connection, throwing it out...");
+                        ChessGame_connections.get(game).remove(connection);
+                    }
+                }
+            }
+        }
+    }

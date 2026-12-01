@@ -40,7 +40,7 @@ public class WebSocketHandler {
 
             //assuming everything happened without any errors we should notify everyone
             ServerMessage message = new NotificationMessage( "A user has connected!");
-            connectionManager.broadcastGame(command.getGameID(), message);
+            connectionManager.exclusionaryBroadcastGame(command.getGameID(), message, connection);
         } catch (ServiceException e){
             context.send(gson.toJson(Map.of("serverMessageType", "Error",
                     "message", "Error while trying to connect: " + e.toString())));
