@@ -8,6 +8,7 @@ import dataaccess.sql.DatabaseDataAccess;
 import handlers.DatabaseHandler;
 import handlers.GameHandler;
 import handlers.UserHandler;
+import handlers.WebSocketHandler;
 import io.javalin.*;
 import service.DatabaseService;
 import service.GameService;
@@ -53,7 +54,7 @@ public class Server {
                 context.status(500).contentType("application/json")
                         .result(serializer.toJson(Map.of("message", "Error: internal passoff.server error"))));
 
-        // Register your endpoints and exception handlers here.
+        // endpoints and exception handlers here.
         javalin.post("/user", userHandler::registerUser);
         javalin.post("/session", userHandler::loginUser);
         javalin.delete("/session", userHandler::logoutUser);
@@ -61,6 +62,18 @@ public class Server {
         javalin.post("/game", gameHandler::createGame);
         javalin.get("/game", gameHandler::listGames);
         javalin.put("/game", gameHandler::joinGame);
+
+        // websocket stuff goes here
+        javalin.ws("/ws", ws -> {
+            ws.onConnect(ctx -> {
+                ctx.enableAutomaticPings();
+                System.out.println("WebSocket connected");
+            });
+            ws.onMessage(ctx -> ctx.send("WebSocket response: " + ctx.message()));
+            ws.onClose(ctx -> System.out.println("WebSocket closed"));
+        }); // so I don't super understand how this code works, but it was the example on masteryLS and it works...
+        // Like I understand that it establishes a websocket with javalin.ws, and I know that there's a lambda function going on
+        // here but I guess i just struggle to understand the workings of the library
     }
 
     public int run(int desiredPort) {
