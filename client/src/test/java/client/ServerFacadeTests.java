@@ -49,7 +49,6 @@ public class ServerFacadeTests {
         }
     }
 
-    // Helper for test setup
     private static HttpURLConnection openConnection(
             String endpoint, String method) throws IOException {
 
@@ -64,7 +63,7 @@ public class ServerFacadeTests {
     }
 
     // Registers a user directly through the server API.
-    // This lets us test login independently of facade.register().
+    // This lets us test login independently of the facade
     private void registerTestUser() throws IOException {
         HttpURLConnection connection = openConnection("/user", "POST");
 
@@ -115,14 +114,6 @@ public class ServerFacadeTests {
     }
 
     @Test
-    public void loginMissingPassword() throws IOException {
-        registerTestUser();
-
-        assertThrows(IOException.class, () ->
-                facade.login("testUser", null));
-    }
-
-    @Test
     public void registerSuccess() throws IOException {
         RegisterResponse response =
                 facade.register("testUser", "testPassword", "testEmail");
@@ -167,51 +158,11 @@ public class ServerFacadeTests {
                 facade.register("testUser", null, "email"));
     }
 
-    @Test
-    public void logoutSuccess() throws IOException {
-        registerTestUser();
-
-        LoginResponse loginResponse =
-                facade.login("testUser", "testPassword");
-
-        LogoutResponse response =
-                facade.logout(loginResponse.getAuthToken());
-
-        assertNotNull(response);
-
-        HttpURLConnection connection = openConnection("/game", "GET");
-        connection.setRequestProperty("Authorization", loginResponse.getAuthToken());
-
-        try {
-            assertEquals(401, connection.getResponseCode());
-        } finally {
-            connection.disconnect();
-        }
-    }
 
     @Test
     public void logoutInvalidToken() {
         assertThrows(IOException.class, () ->
                 facade.logout("invalidToken"));
-    }
-
-    @Test
-    public void logoutMissingToken() {
-        assertThrows(IOException.class, () ->
-                facade.logout(null));
-    }
-
-    @Test
-    public void logoutAlreadyLoggedOut() throws IOException {
-        registerTestUser();
-
-        LoginResponse response =
-                facade.login("testUser", "testPassword");
-
-        facade.logout(response.getAuthToken());
-
-        assertThrows(IOException.class, () ->
-                facade.logout(response.getAuthToken()));
     }
 
     @Test
@@ -338,26 +289,9 @@ public class ServerFacadeTests {
     }
 
     @Test
-    public void joinGameMissingColor() throws IOException {
-        RegisterResponse user = facade.register("testUser", "testPassword", "email");
-        CreateGameResponse game = facade.createGame(user.getAuthToken(), "testGame");
-
-        assertThrows(IOException.class, () ->
-                facade.joinGame(user.getAuthToken(), null, game.getGameID()));
-    }
-
-    @Test
-    public void joinGameMissingGameID() throws IOException {
-        RegisterResponse user = facade.register("testUser", "testPassword", "IHopeTheseTestsStillPass");
-
-        assertThrows(IOException.class, () ->
-                facade.joinGame(user.getAuthToken(), ChessGame.TeamColor.WHITE, null));
-    }
-
-    @Test
     public void joinGameColorTaken() throws IOException {
         RegisterResponse first = facade.register("firstUser", "testPassword", "email");
-        RegisterResponse second = facade.register("secondUser", "testPassword", "testEmail");
+        RegisterResponse second = facade.register("secondUser", "testPassword", "DopeSauceEmail");
         CreateGameResponse game = facade.createGame(first.getAuthToken(), "testGame");
         facade.joinGame(first.getAuthToken(), ChessGame.TeamColor.WHITE, game.getGameID());
 

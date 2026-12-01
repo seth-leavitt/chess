@@ -1,8 +1,10 @@
 package client;
 
 import chess.*;
+import com.google.gson.Gson;
 import model.GameSummary;
 import ui.ChessBoardRenderer;
+import websocket.commands.UserGameCommand;
 
 import java.io.IOException;
 import java.util.List;
@@ -14,6 +16,9 @@ public class ClientMain {
     private static final Scanner SCANNER = new Scanner(System.in);
     private static String authToken;
     private static List<GameSummary> games = List.of();
+    private static GameSummary selectedGame = null;
+    private static ChessGame currentGame = null;
+    private static ChessGame.TeamColor currentColor = null;
 
     public static void main(String[] args) {
         var piece = new ChessPiece(ChessGame.TeamColor.WHITE, ChessPiece.PieceType.PAWN);
@@ -147,8 +152,15 @@ public class ClientMain {
             throw new IllegalArgumentException("Please choose white or black.");
         }
         FACADE.joinGame(authToken, playerColor, game.getGameID());
+        UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, game.getGameID());
+
+        String jsonCommand = new Gson().toJson(command);
+
+        selectedGame = game;
+        currentColor = playerColor;
+        currentGame = null; // this is going to be updated by the server once it hears that we've joined
+
         System.out.println("Joined " + game.getGameName() + ".");
-        drawBoard(playerColor);
     }
 
     public static void observeGame(){
@@ -157,7 +169,10 @@ public class ClientMain {
             return;
         }
         System.out.println("Observing " + game.getGameName() + ".");
-        drawBoard(ChessGame.TeamColor.WHITE);
+
+        selectedGame = game;
+        currentColor = ChessGame.TeamColor.WHITE; // this is arbitrary
+        currentGame = null; // see playGame
     }
 
     private static GameSummary selectGame(){
@@ -177,11 +192,14 @@ public class ClientMain {
         return games.get(number - 1);
     }
 
-    private static void drawBoard(ChessGame.TeamColor perspective){
-        ChessBoard board = new ChessBoard();
-        board.resetBoard();
+    private static void drawBoard(ChessGame game, ChessGame.TeamColor perspective){
+        ChessBoard board = game.getBoard();
         ChessBoardRenderer.drawChessBoard(board, perspective);
         System.out.print("\u001b[0m");
+    }
+
+    private static void drawOptions(GameSummary game, ChessGame.TeamColor perspective, ChessPosition positionToCheck){
+
     }
 
     private static String prompt(String message){
