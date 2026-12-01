@@ -43,7 +43,7 @@ public class GameService {
         return new ListGamesResult(dataAccess.listGames());
     }
 
-    public synchronized JoinGameResult joinGame(JoinGameRequest request) throws DataAccessException {
+    public JoinGameResult joinGame(JoinGameRequest request) throws DataAccessException {
         if (request == null) {
             throw new ServiceException(401, "Session provided is null");
         }
@@ -63,9 +63,31 @@ public class GameService {
         if (currentPlayer != null) {
             throw new ServiceException(403, "Player color already taken");
         }
-        dataAccess.updateGame(new GameData(game.getGameID(), game.getGameName(),
-                joiningWhite ? authData.getUsername() : game.getWhiteUsername(),
-                joiningWhite ? game.getBlackUsername() : authData.getUsername(), game.getGame()));
+
+        String whiteUsername = game.getWhiteUsername();
+        String blackUsername = game.getBlackUsername();
+
+        if (joiningWhite) {
+            whiteUsername = authData.getUsername();
+        } else {
+            blackUsername = authData.getUsername();
+        }
+
+        GameData updatedGame = new GameData( game.getGameID(),  game.getGameName(),  whiteUsername,  blackUsername, game.getGame());
+
+        dataAccess.updateGame(updatedGame);
         return new JoinGameResult();
+    }
+
+    public ChessGame getGame(String authToken, int gameID) throws DataAccessException {
+        if(dataAccess.getAuthByToken(authToken) == null) {
+            throw new ServiceException(401, "Authcode invalid");
+        }
+        if(dataAccess.getGame(gameID) == null){
+            throw new ServiceException(404, "Game ID not found");
+        }
+        // we should now know that the game exists and the user exists as well so we can give them the game
+
+        return dataAccess.getGame(gameID).getGame();
     }
 }

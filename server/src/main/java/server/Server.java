@@ -14,6 +14,7 @@ import service.DatabaseService;
 import service.GameService;
 import service.ServiceException;
 import service.UserService;
+import websocket.commands.UserGameCommand;
 
 import java.util.Map;
 
@@ -40,6 +41,7 @@ public class Server {
         UserHandler userHandler = new UserHandler(userService);
         DatabaseHandler databaseHandler = new DatabaseHandler(databaseService);
         GameHandler gameHandler = new GameHandler(gameService);
+        WebSocketHandler webSocketHandler = new WebSocketHandler(gameService);
 
         javalin = Javalin.create(config -> config.staticFiles.add("web"));
 
@@ -54,7 +56,7 @@ public class Server {
                 context.status(500).contentType("application/json")
                         .result(serializer.toJson(Map.of("message", "Error: internal passoff.server error"))));
 
-        // endpoints and exception handlers here.
+        // endpoints and exception handlers here. Each just points things to their proper functions
         javalin.post("/user", userHandler::registerUser);
         javalin.post("/session", userHandler::loginUser);
         javalin.delete("/session", userHandler::logoutUser);
@@ -70,9 +72,19 @@ public class Server {
                 System.out.println("WebSocket connected");
             });
             ws.onMessage(ctx -> { //this is not from the example this is to get it to match the JSON expectation of the tool
-                System.out.println(ctx.message());
-                String reply = new Gson().toJson(Map.of("serverMessageType", "NOTIFICATION", "message", "Server Received: " + ctx.message()));
-                ctx.send(reply);
+                UserGameCommand command = new Gson().fromJson(ctx.message(), UserGameCommand.class); //deserialize to an object
+                switch (command.getCommandType()){
+                    case CONNECT -> webSocketHandler.connect(ctx, command);
+
+                    case MAKE_MOVE -> webSocketHandler.make_move(ctx, command);
+
+                    case LEAVE -> webSocketHandler.leave_game(ctx, command);
+
+                    case RESIGN -> webSocketHandler.resign(ctx, command);
+
+                    default -> throw new IllegalStateException("Unexpected value: " + command.getCommandType());
+                }
+
             });
             ws.onClose(ctx -> System.out.println("WebSocket closed"));
         }); // so I don't super understand how this code works, but it was the example on masteryLS and it works...

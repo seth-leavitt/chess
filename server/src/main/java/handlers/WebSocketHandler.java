@@ -1,27 +1,47 @@
 package handlers;
 
+import chess.ChessGame;
+import com.google.gson.Gson;
+import dataaccess.DataAccessException;
 import io.javalin.websocket.WsCloseContext;
 import io.javalin.websocket.WsConnectContext;
 import io.javalin.websocket.WsMessageContext;
+import service.GameService;
+import service.ServiceException;
+import websocket.commands.UserGameCommand;
+import websocket.messages.LoadGameMessage;
+
+import java.util.Map;
 
 public class WebSocketHandler {
+    final GameService gameService;
 
-    public void connect(){
-
+    public WebSocketHandler(GameService gameService){
+        this.gameService = gameService;
     }
 
-    public void onConnect(WsConnectContext context) {
-        System.out.println("WebSocket connection opened");
+    public void connect(WsMessageContext context ,UserGameCommand command) {
+        Gson gson = new Gson();
+
+        try {
+            ChessGame game = gameService.getGame(command.getAuthToken(), command.getGameID());
+            LoadGameMessage messageForClient = new LoadGameMessage(game);
+            context.send(gson.toJson(messageForClient));
+        } catch (ServiceException e){
+            context.send(gson.toJson(Map.of("serverMessageType", "Error",
+                    "message", "Error while trying to connect: " + e.toString())));
+        } catch (DataAccessException e) {
+            context.send(gson.toJson(Map.of("serverMessageType", "Error",
+                    "message", "Error while trying to fetch game from database: " + e.toString())));
+        }
     }
 
-    public void onMessage(WsMessageContext context) {
-        String message = context.message();
-
-        System.out.println("Received: " + message);
-        context.send("Server received your message");
+    public void make_move(WsMessageContext context ,UserGameCommand command) {
     }
 
-    public void onClose(WsCloseContext context) {
-        System.out.println("Websocket connection closed");
+    public void leave_game(WsMessageContext context ,UserGameCommand command) {
+    }
+
+    public void resign(WsMessageContext context ,UserGameCommand command) {
     }
 }
