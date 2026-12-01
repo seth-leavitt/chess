@@ -11,6 +11,7 @@ import server.websocket.WebSocketConnection;
 import service.GameService;
 import service.ServiceException;
 import websocket.commands.UserGameCommand;
+import websocket.messages.ErrorMessage;
 import websocket.messages.LoadGameMessage;
 import websocket.messages.NotificationMessage;
 import websocket.messages.ServerMessage;
@@ -28,6 +29,7 @@ public class WebSocketHandler {
     public void connect(WsMessageContext context ,UserGameCommand command) {
         Gson gson = new Gson();
 
+
         try {
             // first try to add the game to the connections manager
             ChessGame game = gameService.getGame(command.getAuthToken(), command.getGameID());
@@ -42,11 +44,11 @@ public class WebSocketHandler {
             ServerMessage message = new NotificationMessage( "A user has connected!");
             connectionManager.exclusionaryBroadcastGame(command.getGameID(), message, connection);
         } catch (ServiceException e){
-            context.send(gson.toJson(Map.of("serverMessageType", "Error",
-                    "message", "Error while trying to connect: " + e.toString())));
+            ServerMessage message = new ErrorMessage("Error with connection: " + e.toString());
+            context.send(gson.toJson(message));
         } catch (DataAccessException e) {
-            context.send(gson.toJson(Map.of("serverMessageType", "Error",
-                    "message", "Error while trying to fetch game from database: " + e.toString())));
+            ServerMessage message = new ErrorMessage("Error with dataAccess: " + e.toString());
+            context.send(gson.toJson(message));
         }
     }
 
