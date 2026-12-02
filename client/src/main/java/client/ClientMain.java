@@ -218,6 +218,11 @@ public class ClientMain {
         websocketFacade = new WebSocketFacade(8080);
     }
 
+    public static void updateGame(ChessGame game){
+        currentGame = game;
+        drawBoard(game, currentColor);
+    }
+
     private static String prompt(String message){
         System.out.println(message);
         String value = SCANNER.nextLine().trim();
