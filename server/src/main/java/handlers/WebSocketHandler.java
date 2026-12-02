@@ -23,6 +23,7 @@ import java.util.Map;
 public class WebSocketHandler {
     final GameService gameService;
     final ConnectionManager connectionManager = new ConnectionManager();
+    Gson gson = new Gson();
 
     public WebSocketHandler(GameService gameService){
         this.gameService = gameService;
@@ -55,15 +56,21 @@ public class WebSocketHandler {
     }
 
     public void make_move(WsMessageContext context, MakeMoveCommand command) throws DataAccessException, InvalidMoveException {
-        ChessGame newGame = gameService.makeMove(command.getAuthToken(), command.getGameID(), command.getMove());
-        LoadGameMessage message = new LoadGameMessage(newGame);
-        String username = gameService.getUsername(command.getAuthToken());
-        NotificationMessage notification = new NotificationMessage(username + " made a move: " + command.getMove().toString());
-        connectionManager.broadcastGame(command.getGameID(), message);
+        try {
+            ChessGame newGame = gameService.makeMove(command.getAuthToken(), command.getGameID(), command.getMove());
+            LoadGameMessage message = new LoadGameMessage(newGame);
+            String username = gameService.getUsername(command.getAuthToken());
+            NotificationMessage notification = new NotificationMessage(username + " made a move: " + command.getMove().toString());
+            connectionManager.broadcastGame(command.getGameID(), message);
 
-        // we need to make the connection so that we can exclude it
-        WebSocketConnection connectionToAvoid = new WebSocketConnection(context.session);
-        connectionManager.exclusionaryBroadcastGame(command.getGameID(), notification, connectionToAvoid);
+            // we need to make the connection so that we can exclude it
+            WebSocketConnection connectionToAvoid = new WebSocketConnection(context.session);
+            connectionManager.exclusionaryBroadcastGame(command.getGameID(), notification, connectionToAvoid);}
+        catch (InvalidMoveException e) {
+            ErrorMessage message = new ErrorMessage("Invalid move!");
+
+            context.send(gson.toJson(message));
+        }
     }
 
     public void leave_game(WsMessageContext context ,UserGameCommand command) {
