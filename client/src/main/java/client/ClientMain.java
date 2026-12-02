@@ -7,8 +7,10 @@ import jakarta.websocket.DeploymentException;
 import jakarta.websocket.Session;
 import model.GameSummary;
 import ui.ChessBoardRenderer;
+import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
 
+import java.io.Console;
 import java.io.IOException;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -71,8 +73,54 @@ public class ClientMain {
             case "list" -> listGames();
             case "play" -> playGame();
             case "observe" -> observeGame();
+            case "redraw" -> drawBoard(currentGame, currentColor);
+            case "move" -> makeMove();
+            case "leave" -> leaveGame();
+            case "resign" -> resignGame();
+            case "legal" -> showLegalMoves();
             default -> System.out.println("Unknown command. Type help to see available commands.");
         }
+    }
+
+    private static void showLegalMoves() {
+    }
+
+    private static void resignGame() {
+
+    }
+
+    private static void leaveGame() {
+
+    }
+
+    private static void makeMove() {
+        //first verify that it is the player's turn
+//        if(currentGame.getTeamTurn() != currentColor){
+//            System.out.println("It's not your turn!");
+//            return;
+//        }
+        // this will be done by the service
+
+        // get the move that we want to make
+        int startingRow = Integer.parseInt(prompt("Starting row"));
+        int startingCol = Integer.parseInt(prompt("Starting Col"));
+        int endingRow = Integer.parseInt(prompt("Ending Row"));
+        int endingCol = Integer.parseInt(prompt("Ending Column"));
+
+        ChessPosition start = new ChessPosition(startingRow, startingCol);
+        ChessPosition end = new ChessPosition(endingRow, endingCol);
+
+        ChessMove tentativeMove = new ChessMove(start, end, null);
+//
+//        // here we need to validate the move and check if there's a promotion
+//        if(!currentGame.validMoves(start).contains(tentativeMove)){
+//            System.out.println("This is not a valid move!");
+//            return;
+//        }
+        // I can actually do this in the service
+
+        MakeMoveCommand command = new MakeMoveCommand(authToken, selectedGame.getGameID(), tentativeMove);
+        websocketFacade.sendCommand(command);
     }
 
     public static void help(boolean loggedIn){
