@@ -57,6 +57,10 @@ public class ClientMain {
             System.out.println("Please log in first.");
             return;
         }
+        if(websocketFacade == null && List.of("redraw", "move", "leave", "resign", "legal").contains(line)){
+            System.out.println("No active game");
+            return;
+        }
         switch (line){
             case "help" -> help(loggedIn);
             case "quit" -> quit(loggedIn);
@@ -73,7 +77,14 @@ public class ClientMain {
 
     public static void help(boolean loggedIn){
         System.out.println("Available commands:");
-        if(loggedIn){
+        if (websocketFacade != null){ // if there is a websocket, we should be in a game
+            System.out.println("  help - Show available commands");
+            System.out.println("  redraw - Redraw the board");
+            System.out.println("  move - make a move");
+            System.out.println("  leave - Leave the game");
+            System.out.println("  resign - Resign the game");
+            System.out.println("  legal - Highlight all legal moves a piece can make");
+        } else if(loggedIn){
             System.out.println("  help - Show available commands");
             System.out.println("  logout - Log out and return to the login menu");
             System.out.println("  create - Create a new game by providing a game name");

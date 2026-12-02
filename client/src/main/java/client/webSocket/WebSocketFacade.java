@@ -57,5 +57,4 @@ public class WebSocketFacade extends Endpoint {
         ChessGame newGame = message.getGame();
         ClientMain.updateGame(newGame);
     }
-
 }
