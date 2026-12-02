@@ -1,7 +1,9 @@
 package client;
 
 import chess.*;
+import client.webSocket.WebSocketFacade;
 import com.google.gson.Gson;
+import jakarta.websocket.DeploymentException;
 import jakarta.websocket.Session;
 import model.GameSummary;
 import ui.ChessBoardRenderer;
@@ -20,7 +22,7 @@ public class ClientMain {
     private static GameSummary selectedGame = null;
     private static ChessGame currentGame = null;
     private static ChessGame.TeamColor currentColor = null;
-    private static Session currentWebsocketSession = null;
+    private static WebSocketFacade websocketFacade = null;
 
     public static void main(String[] args) {
         var piece = new ChessPiece(ChessGame.TeamColor.WHITE, ChessPiece.PieceType.PAWN);
@@ -40,11 +42,13 @@ public class ClientMain {
                 System.out.println(ex.getMessage());
             } catch (NoSuchElementException ex){
                 break;
+            } catch (DeploymentException ex){
+                System.out.println(ex.toString());
             }
         }
     }
 
-    private static void executeCommand(String line, boolean loggedIn) throws IOException {
+    private static void executeCommand(String line, boolean loggedIn) throws IOException, DeploymentException{
         if(loggedIn && (line.equals("login") || line.equals("register"))){
             System.out.println("Please log out first.");
             return;
@@ -139,7 +143,7 @@ public class ClientMain {
         }
     }
 
-    public static void playGame() throws IOException {
+    public static void playGame() throws IOException, DeploymentException {
         var game = selectGame();
         if(game == null){
             return;
@@ -156,7 +160,14 @@ public class ClientMain {
         FACADE.joinGame(authToken, playerColor, game.getGameID());
         UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, game.getGameID());
 
-        String jsonCommand = new Gson().toJson(command);
+        String jsonCommand = new Gson().toJson(command); // now that we have the command we just need to send it over ws
+
+        //so first we need to connect to ws
+        if(websocketFacade == null) {
+            createWebSocket();
+            // now we should be connected
+        }
+
 
 
         selectedGame = game;
@@ -203,6 +214,10 @@ public class ClientMain {
 
     private static void drawOptions(GameSummary game, ChessGame.TeamColor perspective, ChessPosition positionToCheck){
 
+    }
+
+    private static void createWebSocket() throws DeploymentException, IOException {
+        websocketFacade = new WebSocketFacade(8080);
     }
 
     private static String prompt(String message){
