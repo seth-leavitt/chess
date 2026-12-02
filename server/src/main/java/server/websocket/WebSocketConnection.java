@@ -22,4 +22,22 @@ public class WebSocketConnection implements Connection{
     public void send(String message) throws IOException {
         this.session.getRemote().sendString(message);
     }
+
+    @Override
+    public int hashCode() {
+        return session.hashCode(); // I need to be able to compare sessions rather than the object itself
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        if (this == other) {
+            return true;
+        }
+
+        if (!(other instanceof WebSocketConnection connection)) {
+            return false;
+        }
+
+        return session.equals(connection.session);
+    }
 }

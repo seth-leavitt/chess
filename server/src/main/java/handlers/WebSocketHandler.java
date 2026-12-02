@@ -57,7 +57,13 @@ public class WebSocketHandler {
     public void make_move(WsMessageContext context, MakeMoveCommand command) throws DataAccessException, InvalidMoveException {
         ChessGame newGame = gameService.makeMove(command.getAuthToken(), command.getGameID(), command.getMove());
         LoadGameMessage message = new LoadGameMessage(newGame);
+        String username = gameService.getUsername(command.getAuthToken());
+        NotificationMessage notification = new NotificationMessage(username + " made a move: " + command.getMove().toString());
         connectionManager.broadcastGame(command.getGameID(), message);
+
+        // we need to make the connection so that we can exclude it
+        WebSocketConnection connectionToAvoid = new WebSocketConnection(context.session);
+        connectionManager.exclusionaryBroadcastGame(command.getGameID(), notification, connectionToAvoid);
     }
 
     public void leave_game(WsMessageContext context ,UserGameCommand command) {

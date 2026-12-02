@@ -21,6 +21,12 @@ public class GameService {
         this.dataAccess = dataAccess;
     }
 
+
+    public String getUsername(String authToken) throws DataAccessException {
+        AuthData data = dataAccess.getAuthByToken(authToken);
+        return data.getUsername();
+    }
+
     public CreateGameResult newGame(CreateGameRequest request) throws DataAccessException {
         if (request == null){
             throw new ServiceException(401, "Session provided is null");

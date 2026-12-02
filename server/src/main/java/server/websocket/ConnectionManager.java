@@ -49,7 +49,7 @@ public class ConnectionManager {
 
         Vector<Connection> game_connections = ChessGame_connections.get(game);
         for(Connection connection : game_connections){
-            if (connection != connectionToAvoid) {
+            if (!connection.equals(connectionToAvoid)) {
                 try {
                     connection.send(msg);
                 }
