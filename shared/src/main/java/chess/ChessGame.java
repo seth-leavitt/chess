@@ -12,9 +12,14 @@ import java.util.Objects;
  */
 public class ChessGame {
 
-    ChessBoard board = new ChessBoard();
-    TeamColor currentTurn = TeamColor.WHITE;
-    TeamColor winner = null;
+    private ChessBoard board = new ChessBoard();
+    private TeamColor currentTurn = TeamColor.WHITE;
+
+    public void setWinner(TeamColor winner) {
+        this.winner = winner;
+    }
+
+    private TeamColor winner = null;
 
     public ChessGame() {
         this.board.resetBoard();
@@ -48,6 +53,10 @@ public class ChessGame {
     @Override
     public int hashCode() {
         return Objects.hash(board, currentTurn);
+    }
+
+    public TeamColor getWinner() {
+        return winner;
     }
 
     /**
