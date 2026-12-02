@@ -14,6 +14,7 @@ public class ChessGame {
 
     ChessBoard board = new ChessBoard();
     TeamColor currentTurn = TeamColor.WHITE;
+    TeamColor winner = null;
 
     public ChessGame() {
         this.board.resetBoard();
