@@ -1,6 +1,7 @@
 package handlers;
 
 import chess.ChessGame;
+import chess.InvalidMoveException;
 import com.google.gson.Gson;
 import dataaccess.DataAccessException;
 import io.javalin.websocket.WsCloseContext;
@@ -10,6 +11,7 @@ import server.websocket.ConnectionManager;
 import server.websocket.WebSocketConnection;
 import service.GameService;
 import service.ServiceException;
+import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ErrorMessage;
 import websocket.messages.LoadGameMessage;
@@ -52,7 +54,10 @@ public class WebSocketHandler {
         }
     }
 
-    public void make_move(WsMessageContext context ,UserGameCommand command) {
+    public void make_move(WsMessageContext context, MakeMoveCommand command) throws DataAccessException, InvalidMoveException {
+        ChessGame newGame = gameService.makeMove(command.getAuthToken(), command.getGameID(), command.getMove());
+        LoadGameMessage message = new LoadGameMessage(newGame);
+        connectionManager.broadcastGame(command.getGameID(), message);
     }
 
     public void leave_game(WsMessageContext context ,UserGameCommand command) {

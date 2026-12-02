@@ -1,6 +1,8 @@
 package service;
 
 import chess.ChessGame;
+import chess.ChessMove;
+import chess.InvalidMoveException;
 import dataaccess.DataAccess;
 import dataaccess.DataAccessException;
 import model.AuthData;
@@ -89,5 +91,48 @@ public class GameService {
         // we should now know that the game exists and the user exists as well so we can give them the game
 
         return dataAccess.getGame(gameID).getGame();
+    }
+
+    public ChessGame makeMove(String authToken, int gameID, ChessMove move) throws DataAccessException, InvalidMoveException {
+        if(dataAccess.getAuthByToken(authToken) == null) {
+            throw new ServiceException(401, "Authcode invalid");
+        }
+        if(dataAccess.getGame(gameID) == null){
+            throw new ServiceException(404, "Game ID not found");
+        }
+        AuthData authData = dataAccess.getAuthByToken(authToken);
+
+        // now we can retrieve the whole game
+        GameData gameData = dataAccess.getGame(gameID);
+        String username = authData.getUsername();
+        ChessGame.TeamColor playerColor;
+
+        // check that this is their game or else throw them out
+        if (username.equals(gameData.getWhiteUsername())) {
+            playerColor = ChessGame.TeamColor.WHITE;
+        } else if (username.equals(gameData.getBlackUsername())) {
+            playerColor = ChessGame.TeamColor.BLACK;
+        } else {
+            throw new ServiceException(403, "Observers cannot make moves");
+        }
+
+        //now check that it's their turn
+        ChessGame game = gameData.getGame();
+
+        if (game.getTeamTurn() != playerColor) {
+            throw new ServiceException(403, "It is not your turn");
+        }
+
+        // make sure the game isn't over
+        if (game.getWinner() != null){
+            throw new ServiceException(403, "Game has ended. Winner: " + game.getWinner().toString());
+        }
+
+        game.makeMove(move);
+
+        //update the game
+        dataAccess.updateGame(gameData);
+
+        return game;
     }
 }

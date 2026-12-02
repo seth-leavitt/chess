@@ -14,6 +14,7 @@ import service.DatabaseService;
 import service.GameService;
 import service.ServiceException;
 import service.UserService;
+import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
 
 import java.util.Map;
@@ -76,7 +77,7 @@ public class Server {
                 switch (command.getCommandType()){
                     case CONNECT -> webSocketHandler.connect(ctx, command);
 
-                    case MAKE_MOVE -> webSocketHandler.make_move(ctx, command);
+                    case MAKE_MOVE -> webSocketHandler.make_move(ctx, new Gson().fromJson(ctx.message(), MakeMoveCommand.class));
 
                     case LEAVE -> webSocketHandler.leave_game(ctx, command);
 
