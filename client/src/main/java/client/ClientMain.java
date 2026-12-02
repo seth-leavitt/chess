@@ -160,15 +160,13 @@ public class ClientMain {
         FACADE.joinGame(authToken, playerColor, game.getGameID());
         UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, game.getGameID());
 
-        String jsonCommand = new Gson().toJson(command); // now that we have the command we just need to send it over ws
-
         //so first we need to connect to ws
         if(websocketFacade == null) {
             createWebSocket();
             // now we should be connected
         }
 
-
+        websocketFacade.sendCommand(command);
 
         selectedGame = game;
         currentColor = playerColor;
