@@ -177,10 +177,6 @@ public class GameService {
         //now check that it's their turn
         ChessGame game = gameData.getGame();
 
-        if (game.getTeamTurn() != playerColor) {
-            throw new ServiceException(403, "It is not your turn");
-        }
-
         // make sure the game isn't over
         if (game.getWinner() != null){
             throw new ServiceException(403, "Game has ended. Winner: " + game.getWinner().toString());
