@@ -94,11 +94,12 @@ public class WebSocketHandler {
     public void leave_game(WsMessageContext context ,UserGameCommand command) throws DataAccessException {
         try {
             String username = gameService.getUsername(command.getAuthToken());
+            gameService.leave(command.getAuthToken(), command.getGameID());
+
             NotificationMessage leftGameMessage = new NotificationMessage(username + "has left the game");
             WebSocketConnection connectionToAvoid = new WebSocketConnection(context.session);
             connectionManager.exclusionaryBroadcastGame(command.getGameID(), leftGameMessage, connectionToAvoid);
             connectionManager.remove(command.getGameID(), connectionToAvoid);
-
         } catch (ServiceException exception) {
             context.send(gson.toJson( new ErrorMessage(exception.getMessage())));
 

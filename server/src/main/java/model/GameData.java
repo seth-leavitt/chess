@@ -5,8 +5,8 @@ import chess.ChessGame;
 public class GameData {
     private final int gameID;
     private final String gameName;
-    private final String whiteUsername;
-    private final String blackUsername;
+    private String whiteUsername;
+    private  String blackUsername;
     private final ChessGame game;
 
     public GameData(int gameID, String gameName, String whiteUsername, String blackUsername, ChessGame game) {
@@ -35,5 +35,13 @@ public class GameData {
 
     public ChessGame getGame() {
         return game;
+    }
+
+    public void setWhiteUsername(String o) {
+        this.whiteUsername = o;
+    }
+
+    public void setBlackUsername(String o) {
+        this.blackUsername = o;
     }
 }

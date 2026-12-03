@@ -9,9 +9,11 @@ import model.AuthData;
 import model.GameData;
 import requests.CreateGameRequest;
 import requests.JoinGameRequest;
+import requests.LeaveGameRequest;
 import requests.ListGamesRequest;
 import results.CreateGameResult;
 import results.JoinGameResult;
+import results.LeaveGameResult;
 import results.ListGamesResult;
 
 public class GameService {
@@ -149,6 +151,32 @@ public class GameService {
         }
 
         return game;
+    }
+
+    public void leave(String authToken, Integer gameID) throws DataAccessException {
+        if (gameID == null) {
+            throw new ServiceException(401, "Session provided is null");
+        }
+        AuthData authData = dataAccess.getAuthByToken(authToken);
+        if (authData == null) {
+            throw new ServiceException(401, "Session does not exist");
+        }
+        GameData game = dataAccess.getGame(gameID);
+        if (game == null) {
+            throw new ServiceException(400, "Game does not exist");
+        }
+
+        String username = authData.getUsername();
+
+        if (username.equals(game.getWhiteUsername())) {
+            game.setWhiteUsername(null);
+        }
+
+        if (username.equals(game.getBlackUsername())) {
+            game.setBlackUsername(null);
+        }
+
+        dataAccess.updateGame(game);
     }
 
     public ChessGame resign(String authToken, Integer gameID) throws DataAccessException {
