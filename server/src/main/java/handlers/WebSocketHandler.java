@@ -95,5 +95,23 @@ public class WebSocketHandler {
     }
 
     public void resign(WsMessageContext context ,UserGameCommand command) {
+        try{
+            ChessGame newGame = gameService.resign(command.getAuthToken(), command.getGameID());
+            String username = gameService.getUsername(command.getAuthToken());
+
+            LoadGameMessage message = new LoadGameMessage(newGame);
+            connectionManager.broadcastGame(command.getGameID(), message);
+
+            ChessGame.TeamColor nextPlayer = newGame.getTeamTurn();
+
+            NotificationMessage stalemateNotification = new NotificationMessage(nextPlayer.name() + " wins by resignation! " + username + " Has Resigned.");
+            connectionManager.broadcastGame(command.getGameID(), stalemateNotification);
+
+        } catch (ServiceException exception) {
+            context.send(gson.toJson( new ErrorMessage(exception.getMessage())));
+
+        } catch (DataAccessException exception) {
+            context.send(gson.toJson(new ErrorMessage("Unable to complete the move")));
+        }
     }
 }

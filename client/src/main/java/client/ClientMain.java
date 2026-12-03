@@ -9,6 +9,7 @@ import model.GameSummary;
 import ui.ChessBoardRenderer;
 import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
+import websocket.commands.UserResignCommand;
 
 import java.io.Console;
 import java.io.IOException;
@@ -55,7 +56,7 @@ public class ClientMain {
             System.out.println("Please log out first.");
             return;
         }
-        if(!loggedIn && List.of("logout", "create", "list", "play", "observe").contains(line)){
+        if((!loggedIn || websocketFacade != null) && List.of("logout", "create", "list", "play", "observe").contains(line)){
             System.out.println("Please log in first.");
             return;
         }
@@ -86,7 +87,12 @@ public class ClientMain {
     }
 
     private static void resignGame() {
+        if (!Boolean.parseBoolean(prompt("Are you sure?"))){
+            return;
+        }
 
+        UserResignCommand command = new UserResignCommand(authToken, selectedGame.getGameID());
+        websocketFacade.sendCommand(command);
     }
 
     private static void leaveGame() {
