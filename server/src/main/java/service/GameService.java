@@ -188,10 +188,11 @@ public class GameService {
 
         if (playerColor == ChessGame.TeamColor.WHITE){
             game.setWinner(ChessGame.TeamColor.BLACK);
+            game.setTeamTurn(ChessGame.TeamColor.BLACK);
         } else {
             game.setWinner(ChessGame.TeamColor.WHITE);
+            game.setTeamTurn(ChessGame.TeamColor.WHITE);
         }
-
         //update the game
         dataAccess.updateGame(gameData);
 

@@ -99,8 +99,8 @@ public class WebSocketHandler {
             ChessGame newGame = gameService.resign(command.getAuthToken(), command.getGameID());
             String username = gameService.getUsername(command.getAuthToken());
 
-            LoadGameMessage message = new LoadGameMessage(newGame);
-            connectionManager.broadcastGame(command.getGameID(), message);
+//            LoadGameMessage message = new LoadGameMessage(newGame);
+//            connectionManager.broadcastGame(command.getGameID(), message);
 
             ChessGame.TeamColor nextPlayer = newGame.getTeamTurn();
 
