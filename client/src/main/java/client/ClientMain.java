@@ -9,6 +9,7 @@ import model.GameSummary;
 import ui.ChessBoardRenderer;
 import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
+import websocket.commands.UserLeaveCommand;
 import websocket.commands.UserResignCommand;
 
 import java.io.Console;
@@ -96,6 +97,8 @@ public class ClientMain {
     }
 
     private static void leaveGame() {
+        UserLeaveCommand command = new UserLeaveCommand(authToken, selectedGame.getGameID());
+        websocketFacade.sendCommand(command);
 
     }
 
@@ -182,6 +185,7 @@ public class ClientMain {
         String username = prompt("Username:");
         String password = prompt("Password:");
         String email = prompt("Email:");
+
         var response = FACADE.register(username, password, email);
         authToken = response.getAuthToken();
         System.out.println("Welcome, " + response.getUsername() + "!");
@@ -197,6 +201,7 @@ public class ClientMain {
     public static void listGames() throws IOException {
         var response = FACADE.listGames(authToken);
         games = response.getGames();
+
         if(games.isEmpty()){
             System.out.println("There are no games yet. Use create to make one.");
         }

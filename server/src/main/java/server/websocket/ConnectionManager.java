@@ -27,6 +27,7 @@ public class ConnectionManager {
     }
 
     public void remove(int game, Connection connection) {
+
         ChessGame_connections.get(game).remove(connection);
     }
 

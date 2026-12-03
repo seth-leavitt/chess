@@ -91,7 +91,20 @@ public class WebSocketHandler {
         }
     }
 
-    public void leave_game(WsMessageContext context ,UserGameCommand command) {
+    public void leave_game(WsMessageContext context ,UserGameCommand command) throws DataAccessException {
+        try {
+            String username = gameService.getUsername(command.getAuthToken());
+            NotificationMessage leftGameMessage = new NotificationMessage(username + "has left the game");
+            WebSocketConnection connectionToAvoid = new WebSocketConnection(context.session);
+            connectionManager.exclusionaryBroadcastGame(command.getGameID(), leftGameMessage, connectionToAvoid);
+            connectionManager.remove(command.getGameID(), connectionToAvoid);
+
+        } catch (ServiceException exception) {
+            context.send(gson.toJson( new ErrorMessage(exception.getMessage())));
+
+        } catch (DataAccessException exception) {
+            context.send(gson.toJson(new ErrorMessage("Unable to complete the move")));
+        }
     }
 
     public void resign(WsMessageContext context ,UserGameCommand command) {
