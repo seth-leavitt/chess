@@ -65,11 +65,12 @@ public class WebSocketHandler {
 
             // we need to make the connection so that we can exclude it
             WebSocketConnection connectionToAvoid = new WebSocketConnection(context.session);
-            connectionManager.exclusionaryBroadcastGame(command.getGameID(), notification, connectionToAvoid);}
-        catch (InvalidMoveException e) {
-            ErrorMessage message = new ErrorMessage("Invalid move!");
+            connectionManager.exclusionaryBroadcastGame(command.getGameID(), notification, connectionToAvoid);
+        } catch (InvalidMoveException | ServiceException exception) {
+            context.send(gson.toJson( new ErrorMessage(exception.getMessage())));
 
-            context.send(gson.toJson(message));
+        } catch (DataAccessException exception) {
+            context.send(gson.toJson(new ErrorMessage("Unable to complete the move")));
         }
     }
 
