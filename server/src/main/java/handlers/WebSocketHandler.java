@@ -66,6 +66,23 @@ public class WebSocketHandler {
             // we need to make the connection so that we can exclude it
             WebSocketConnection connectionToAvoid = new WebSocketConnection(context.session);
             connectionManager.exclusionaryBroadcastGame(command.getGameID(), notification, connectionToAvoid);
+
+            ChessGame.TeamColor nextPlayer = newGame.getTeamTurn();
+
+
+            // do the needed broadcasts
+            if (newGame.isInCheckmate(nextPlayer)) {
+                NotificationMessage checkmateNotification = new NotificationMessage(nextPlayer + " is in checkmate!");
+                connectionManager.broadcastGame(command.getGameID(), checkmateNotification);
+
+            } else if (newGame.isInCheck(nextPlayer)) {
+                NotificationMessage checkNotification = new NotificationMessage(nextPlayer + " is in check!");
+                connectionManager.broadcastGame(command.getGameID(), checkNotification);
+            } else if (newGame.isInStalemate(nextPlayer)) {
+                NotificationMessage stalemateNotification = new NotificationMessage("Game ends in a stalemate.");
+                connectionManager.broadcastGame(command.getGameID(), stalemateNotification);
+            }
+
         } catch (InvalidMoveException | ServiceException exception) {
             context.send(gson.toJson( new ErrorMessage(exception.getMessage())));
 

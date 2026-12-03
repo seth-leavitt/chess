@@ -139,6 +139,15 @@ public class GameService {
         //update the game
         dataAccess.updateGame(gameData);
 
+        if(game.isInCheckmate(game.getTeamTurn())){
+            game.setWinner(playerColor);
+        }
+
+        if(game.isInStalemate(game.getTeamTurn())){
+            // do something
+            game.setWinner(ChessGame.TeamColor.STALEMATE); // this is sort of a garbage enum, but it seems like the easiest way to do this
+        }
+
         return game;
     }
 }
