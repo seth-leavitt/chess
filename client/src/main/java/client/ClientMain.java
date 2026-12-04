@@ -100,7 +100,7 @@ public class ClientMain {
         ChessPosition inspectionPosition = new ChessPosition(row, col);
 
         ChessBoard board = game.getBoard();
-        ChessBoardRenderer.drawChessBoardOptions(board, perspective, inspectionPosition);
+        ChessBoardRenderer.drawChessBoardOptions(game, perspective, inspectionPosition);
         System.out.print("\u001b[0m");
     }
 
@@ -150,7 +150,34 @@ public class ClientMain {
         ChessPosition start = new ChessPosition(startingRow, startingCol);
         ChessPosition end = new ChessPosition(endingRow, endingCol);
 
-        ChessMove tentativeMove = new ChessMove(start, end, null);
+        ChessPiece.PieceType promotionPiece = null;
+        ChessPiece movingPiece = currentGame.getBoard().getPiece(start);
+
+        if(movingPiece != null && movingPiece.getPieceType() == ChessPiece.PieceType.PAWN){
+            boolean promoting = false;
+            if(movingPiece.getTeamColor() == ChessGame.TeamColor.WHITE && endingRow == 8){
+                promoting = true;
+            } else if(movingPiece.getTeamColor() == ChessGame.TeamColor.BLACK && endingRow == 1){
+                promoting = true;
+            }
+
+            if(promoting){
+                String choice = prompt("Promote to (queen, rook, bishop, knight):").toLowerCase();
+                if(choice.equals("queen")){
+                    promotionPiece = ChessPiece.PieceType.QUEEN;
+                } else if(choice.equals("rook")){
+                    promotionPiece = ChessPiece.PieceType.ROOK;
+                } else if(choice.equals("bishop")){
+                    promotionPiece = ChessPiece.PieceType.BISHOP;
+                } else if(choice.equals("knight")){
+                    promotionPiece = ChessPiece.PieceType.KNIGHT;
+                } else {
+                    throw new IllegalArgumentException("Please choose queen, rook, bishop, or knight.");
+                }
+            }
+        }
+
+        ChessMove tentativeMove = new ChessMove(start, end, promotionPiece);
 //
 //        // here we need to validate the move and check if there's a promotion
 //        if(!currentGame.validMoves(start).contains(tentativeMove)){
