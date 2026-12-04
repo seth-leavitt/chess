@@ -83,10 +83,11 @@ public class ChessBoardRenderer {
         return returnedString;
     }
 
-    public static void drawChessBoardOptions(ChessBoard board, ChessGame.TeamColor perspective, ChessPosition inspectionPosition) {
+    public static void drawChessBoardOptions(ChessGame game, ChessGame.TeamColor perspective, ChessPosition inspectionPosition) {
         //first we need to get the special board positions
+        ChessBoard board = game.getBoard();
         ChessPiece inspectionPiece = board.getPiece(inspectionPosition);
-        Collection<ChessMove> validMoves = inspectionPiece.pieceMoves(board, inspectionPosition);
+        Collection<ChessMove> validMoves =  game.validMoves(inspectionPosition); //(board, inspectionPosition);
 
         // now we pretty much just do a normal render but special background at the positions
         for (int y = 0; y <= 9; y++) {
