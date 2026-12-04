@@ -36,6 +36,8 @@ public class WebSocketHandler {
         try {
             // first try to add the game to the connections manager
             ChessGame game = gameService.getGame(command.getAuthToken(), command.getGameID());
+            String username = gameService.getUsername(command.getAuthToken());
+            String role = gameService.getPlayerRole(command.getAuthToken(), command.getGameID());
 
             WebSocketConnection connection = new WebSocketConnection(context.session);
 
@@ -44,7 +46,7 @@ public class WebSocketHandler {
             context.send(gson.toJson(messageForClient));
 
             //assuming everything happened without any errors we should notify everyone
-            ServerMessage message = new NotificationMessage( "A user has connected!");
+            ServerMessage message = new NotificationMessage(username + " joined as " + role + ".");
             connectionManager.exclusionaryBroadcastGame(command.getGameID(), message, connection);
         } catch (ServiceException e){
             ServerMessage message = new ErrorMessage("Error with connection: " + e.toString());
