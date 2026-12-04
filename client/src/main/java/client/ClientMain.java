@@ -27,6 +27,7 @@ public class ClientMain {
     private static ChessGame currentGame = null;
     private static ChessGame.TeamColor currentColor = null;
     private static WebSocketFacade websocketFacade = null;
+    private static boolean observing = false;
 
     public static void main(String[] args) {
         var piece = new ChessPiece(ChessGame.TeamColor.WHITE, ChessPiece.PieceType.PAWN);
@@ -63,6 +64,14 @@ public class ClientMain {
         }
         if(websocketFacade == null && List.of("redraw", "move", "leave", "resign", "legal").contains(line)){
             System.out.println("No active game");
+            return;
+        }
+        if(observing && (line.equals("move") || line.equals("resign"))){
+            System.out.println("Observers cannot move or resign.");
+            return;
+        }
+        if(currentGame == null && List.of("redraw", "legal").contains(line)){
+            System.out.println("The game is still loading.");
             return;
         }
         switch (line){
@@ -104,10 +113,24 @@ public class ClientMain {
         websocketFacade.sendCommand(command);
     }
 
-    private static void leaveGame() {
+    private static void leaveGame() throws IOException {
         UserLeaveCommand command = new UserLeaveCommand(authToken, selectedGame.getGameID());
-        websocketFacade.sendCommand(command);
+        if(!websocketFacade.sendCommand(command)){
+            return;
+        }
 
+        closeGame();
+        System.out.println("You have left the game.");
+        help(true);
+    }
+
+    private static void closeGame() throws IOException {
+        websocketFacade.close();
+        websocketFacade = null;
+        selectedGame = null;
+        currentGame = null;
+        currentColor = null;
+        observing = false;
     }
 
     private static void makeMove() {
@@ -145,9 +168,13 @@ public class ClientMain {
         if (websocketFacade != null){ // if there is a websocket, we should be in a game
             System.out.println("  help - Show available commands");
             System.out.println("  redraw - Redraw the board");
-            System.out.println("  move - make a move");
+            if(!observing){
+                System.out.println("  move - make a move");
+            }
             System.out.println("  leave - Leave the game");
-            System.out.println("  resign - Resign the game");
+            if(!observing){
+                System.out.println("  resign - Resign the game");
+            }
             System.out.println("  legal - Highlight all legal moves a piece can make");
         } else if(loggedIn){
             System.out.println("  help - Show available commands");
@@ -244,28 +271,37 @@ public class ClientMain {
             // now we should be connected
         }
 
-        websocketFacade.sendCommand(command);
-
         selectedGame = game;
         currentColor = playerColor;
         currentGame = null; // this is going to be updated by the server once it hears that we've joined
+        observing = false;
+
+        websocketFacade.sendCommand(command);
 
         System.out.println("Joined " + game.getGameName() + ".");
     }
 
-    public static void observeGame() throws IOException {
+    public static void observeGame() throws IOException, DeploymentException {
         var game = selectGame();
         if(game == null){
             return;
         }
-        System.out.println("Observing " + game.getGameName() + ".");
-
-        FACADE.joinGame(authToken, null, game.getGameID());
-        UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, game.getGameID());
+        if(websocketFacade == null){
+            createWebSocket();
+        }
 
         selectedGame = game;
         currentColor = ChessGame.TeamColor.WHITE; // this is arbitrary
         currentGame = null; // see playGame
+        observing = true;
+
+        UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, game.getGameID());
+        if(!websocketFacade.sendCommand(command)){
+            closeGame();
+            return;
+        }
+
+        System.out.println("Observing " + game.getGameName() + ".");
     }
 
     private static GameSummary selectGame(){
