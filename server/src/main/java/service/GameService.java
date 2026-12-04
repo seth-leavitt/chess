@@ -29,6 +29,27 @@ public class GameService {
         return data.getUsername();
     }
 
+    public String getPlayerRole(String authToken, int gameID) throws DataAccessException {
+        AuthData authData = dataAccess.getAuthByToken(authToken);
+        if(authData == null){
+            throw new ServiceException(401, "Authcode invalid");
+        }
+
+        GameData game = dataAccess.getGame(gameID);
+        if(game == null){
+            throw new ServiceException(404, "Game ID not found");
+        }
+
+        String username = authData.getUsername();
+        if(username.equals(game.getWhiteUsername())){
+            return "white";
+        } else if(username.equals(game.getBlackUsername())){
+            return "black";
+        } else {
+            return "observer";
+        }
+    }
+
     public CreateGameResult newGame(CreateGameRequest request) throws DataAccessException {
         if (request == null){
             throw new ServiceException(401, "Session provided is null");
@@ -138,9 +159,6 @@ public class GameService {
 
         game.makeMove(move);
 
-        //update the game
-        dataAccess.updateGame(gameData);
-
         if(game.isInCheckmate(game.getTeamTurn())){
             game.setWinner(playerColor);
         }
@@ -149,6 +167,9 @@ public class GameService {
             // do something
             game.setWinner(ChessGame.TeamColor.STALEMATE); // this is sort of a garbage enum, but it seems like the easiest way to do this
         }
+
+        //update the game
+        dataAccess.updateGame(gameData);
 
         return game;
     }
