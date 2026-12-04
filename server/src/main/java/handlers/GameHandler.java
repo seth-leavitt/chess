@@ -39,8 +39,7 @@ public class GameHandler {
     public void joinGame(Context context) throws DataAccessException {
         String authToken = context.header("Authorization");
         JoinGameRequest body = serializer.fromJson(context.body(), JoinGameRequest.class);
-        JoinGameRequest request = new JoinGameRequest(authToken,
-                body == null ? null : body.getPlayerColor(), body == null ? null : body.getGameID());
+        JoinGameRequest request = new JoinGameRequest(authToken, body == null ? null : body.getPlayerColor(), body == null ? null : body.getGameID());
         JoinGameResult result = service.joinGame(request);
         context.contentType("application/json");
         context.status(200).result(serializer.toJson(result));

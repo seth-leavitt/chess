@@ -176,7 +176,7 @@ public class ServerFacade {
             connection.setRequestProperty("Content-Type", "application/json");
             connection.setRequestProperty("Authorization", authToken);
 
-            JoinGameRequest request = new JoinGameRequest(playerColor, gameID);
+            JoinGameRequest request = new JoinGameRequest(playerColor, gameID); // null here represents just observation
             String jsonRequest = new Gson().toJson(request);
 
             // Send request

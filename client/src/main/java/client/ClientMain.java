@@ -253,12 +253,15 @@ public class ClientMain {
         System.out.println("Joined " + game.getGameName() + ".");
     }
 
-    public static void observeGame(){
+    public static void observeGame() throws IOException {
         var game = selectGame();
         if(game == null){
             return;
         }
         System.out.println("Observing " + game.getGameName() + ".");
+
+        FACADE.joinGame(authToken, null, game.getGameID());
+        UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, game.getGameID());
 
         selectedGame = game;
         currentColor = ChessGame.TeamColor.WHITE; // this is arbitrary
