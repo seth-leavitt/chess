@@ -1,9 +1,9 @@
 package ui;
 
-import chess.ChessBoard;
-import chess.ChessGame;
-import chess.ChessPiece;
-import chess.ChessPosition;
+import chess.*;
+
+import java.util.Collection;
+import java.util.Vector;
 
 public class ChessBoardRenderer {
 
@@ -81,5 +81,54 @@ public class ChessBoardRenderer {
         }
 
         return returnedString;
+    }
+
+    public static void drawChessBoardOptions(ChessBoard board, ChessGame.TeamColor perspective, ChessPosition inspectionPosition) {
+        //first we need to get the special board positions
+        ChessPiece inspectionPiece = board.getPiece(inspectionPosition);
+        Collection<ChessMove> validMoves = inspectionPiece.pieceMoves(board, inspectionPosition);
+
+        // now we pretty much just do a normal render but special background at the positions
+        for (int y = 0; y <= 9; y++) {
+            for (int x = 0; x <= 9; x++) { // we want to add a border of grayness
+                int row = 9 - y;
+                int column = x;
+                if (perspective == ChessGame.TeamColor.BLACK) {
+                    row = y;
+                    column = 9 - x;
+                }
+                if (y == 0 || y == 9) {
+                    String spaceString = "\u001b[39;49;1m   ";
+                    if (x >= 1 && x <= 8) {
+                        spaceString = "\u001b[39;49;1m " + (char) ('a' + column - 1) + " "; // I initially had no idea I could do this.
+                        // AI suggested it as a better way to iterate through them and so I used it.
+                    }
+                    System.out.print(spaceString);
+                } else if (x == 0 || x == 9) {
+                    String spaceString = "\u001b[39;49;1m " + row + " ";
+                    System.out.print(spaceString);
+                } else { // now we know that we're dealing the board itself
+                    ChessPosition position = new ChessPosition(row, column);
+                    ChessPiece piece = board.getPiece(position);
+                    String spaceString = "";
+
+                    ChessMove prospectiveMove = new ChessMove(inspectionPosition, position, null);
+                    if (validMoves.contains(prospectiveMove)) {
+                        spaceString += "\u001b[104;1m"; //104 is light blue
+                    } else if ((column + row) % 2 != 0) { // this should not be the case on the leftmost 1, 1 space
+                        spaceString += "\u001b[107;1m"; //101 is light red
+                    } else {
+                        spaceString += "\u001b[40;1m"; //104 is light blue
+                    }
+                    if (piece != null) {
+                        spaceString += parseChessPiece(piece);
+                    } else {
+                        spaceString += "   ";
+                    }
+                    System.out.print(spaceString);
+                }
+            }
+            System.out.println();
+        }
     }
 }

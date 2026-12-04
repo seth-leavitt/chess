@@ -79,12 +79,20 @@ public class ClientMain {
             case "move" -> makeMove();
             case "leave" -> leaveGame();
             case "resign" -> resignGame();
-            case "legal" -> showLegalMoves();
+            case "legal" -> showLegalMoves(currentGame, currentColor);
             default -> System.out.println("Unknown command. Type help to see available commands.");
         }
     }
 
-    private static void showLegalMoves() {
+    private static void showLegalMoves(ChessGame game, ChessGame.TeamColor perspective) {
+        int row = Integer.parseInt(prompt("Row of the piece"));
+        int col = Integer.parseInt(prompt("Column of the piece"));
+
+        ChessPosition inspectionPosition = new ChessPosition(row, col);
+
+        ChessBoard board = game.getBoard();
+        ChessBoardRenderer.drawChessBoardOptions(board, perspective, inspectionPosition);
+        System.out.print("\u001b[0m");
     }
 
     private static void resignGame() {
